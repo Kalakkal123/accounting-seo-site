@@ -33,15 +33,20 @@ export default async function QuotePage({ searchParams }: PageProps) {
   return (
     <div className="container">
       <HomeLink />
-      <h1>Get a Free Quote</h1>
-      <p>Fill out the form below to receive a personalized quote for your accounting needs.</p>
       
-      <div style={{ marginTop: '2rem' }}>
-        <QuoteFormWrapper
-          service={service}
-          state={state ? capitalizeFirst(state) : undefined}
-          city={city ? capitalizeFirst(city) : undefined}
-        />
+      <div className="quote-hero">
+        <h1>Get a Free Quote</h1>
+        <p className="quote-hero-description">Fill out the form below to receive a personalized quote for your accounting needs. Our team will connect you with qualified professionals in your area.</p>
+      </div>
+      
+      <div className="section">
+        <div className="card">
+          <QuoteFormWrapper
+            service={service}
+            state={state ? capitalizeFirst(state) : undefined}
+            city={city ? capitalizeFirst(city) : undefined}
+          />
+        </div>
       </div>
     </div>
   );

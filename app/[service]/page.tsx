@@ -7,13 +7,14 @@ import LeadForm from '@/components/LeadForm';
 import HomeLink from '@/components/HomeLink';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     service: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({ params }: PageProps) {
-  const service = params.service as ServiceSlug;
+  const { service: serviceParam } = await params;
+  const service = serviceParam as ServiceSlug;
   
   if (!SERVICES[service]) {
     return {};
@@ -27,8 +28,9 @@ export async function generateMetadata({ params }: PageProps) {
   };
 }
 
-export default function ServicePage({ params }: PageProps) {
-  const service = params.service as ServiceSlug;
+export default async function ServicePage({ params }: PageProps) {
+  const { service: serviceParam } = await params;
+  const service = serviceParam as ServiceSlug;
 
   if (!SERVICES[service]) {
     notFound();
@@ -40,30 +42,34 @@ export default function ServicePage({ params }: PageProps) {
   return (
     <div className="container">
       <HomeLink />
-      <h1>{serviceInfo.displayName} Services</h1>
-
-      <div className="section">
-        <p>{content.description}</p>
+      
+      <div className="service-hero">
+        <h1>{serviceInfo.displayName} Services</h1>
+        <p className="service-hero-description">{content.description}</p>
       </div>
 
       <div className="section">
-        <h2>How much does it cost?</h2>
-        <p>Typical costs range from <strong>{content.costRange}</strong> per month, depending on your specific needs.</p>
-        <p>Factors that affect pricing include:</p>
-        <ul>
-          {content.costFactors.map((factor, index) => (
-            <li key={index}>{factor}</li>
-          ))}
-        </ul>
+        <div className="card">
+          <h2>How much does it cost?</h2>
+          <p>Typical costs range from <strong className="cost-highlight">{content.costRange}</strong> per month, depending on your specific needs.</p>
+          <p>Factors that affect pricing include:</p>
+          <ul>
+            {content.costFactors.map((factor, index) => (
+              <li key={index}>{factor}</li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <div className="section">
-        <h2>Who needs this service?</h2>
-        <ul>
-          {content.whoNeeds.map((item, index) => (
-            <li key={index}>{item}</li>
-          ))}
-        </ul>
+        <div className="card">
+          <h2>Who needs this service?</h2>
+          <ul>
+            {content.whoNeeds.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <div className="section">
@@ -71,13 +77,17 @@ export default function ServicePage({ params }: PageProps) {
       </div>
 
       <div className="section">
-        <Link href={`/${service}/${STATE}`}>
-          View {serviceInfo.displayName} services in {STATE_DISPLAY}
-        </Link>
+        <div className="card card-cta">
+          <Link href={`/${service}/${STATE}`} className="btn btn-primary">
+            View {serviceInfo.displayName} services in {STATE_DISPLAY} →
+          </Link>
+        </div>
       </div>
 
       <div className="section">
-        <LeadForm service={service} />
+        <div className="card">
+          <LeadForm service={service} compact={true} />
+        </div>
       </div>
     </div>
   );

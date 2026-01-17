@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import Navigation from '@/components/Navigation';
 
 export const metadata: Metadata = {
-  title: 'Accounting Services | Cost & Free Quote',
-  description: 'Get professional accounting services. Compare costs and get a free quote.',
+  title: 'My Accountant Directory | Find Professional Accounting Services',
+  description: 'Connect with qualified accountants, CPAs, and tax professionals across the United States. Get expert help with tax preparation, bookkeeping, and financial planning.',
 };
 
 export default function RootLayout({
@@ -13,7 +14,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Navigation />
+        {children}
+      </body>
     </html>
   );
 }

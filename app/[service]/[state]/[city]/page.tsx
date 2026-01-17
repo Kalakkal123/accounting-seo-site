@@ -7,11 +7,11 @@ import LeadForm from '@/components/LeadForm';
 import HomeLink from '@/components/HomeLink';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     service: string;
     state: string;
     city: string;
-  };
+  }>;
 }
 
 function capitalizeFirst(str: string): string {
@@ -21,9 +21,8 @@ function capitalizeFirst(str: string): string {
 }
 
 export async function generateMetadata({ params }: PageProps) {
-  const service = params.service as ServiceSlug;
-  const state = params.state;
-  const city = params.city;
+  const { service: serviceParam, state, city } = await params;
+  const service = serviceParam as ServiceSlug;
   
   if (!SERVICES[service]) {
     return {};
@@ -39,10 +38,9 @@ export async function generateMetadata({ params }: PageProps) {
   };
 }
 
-export default function CityPage({ params }: PageProps) {
-  const service = params.service as ServiceSlug;
-  const state = params.state;
-  const city = params.city;
+export default async function CityPage({ params }: PageProps) {
+  const { service: serviceParam, state, city } = await params;
+  const service = serviceParam as ServiceSlug;
 
   if (!SERVICES[service]) {
     notFound();
@@ -56,33 +54,45 @@ export default function CityPage({ params }: PageProps) {
   return (
     <div className="container">
       <HomeLink />
-      <h1>{serviceInfo.displayName} in {cityDisplay}, {stateDisplay} – Costs, Services & Free Quote</h1>
-
-      <div className="section">
-        <h2>What this service does</h2>
-        <p>{content.description}</p>
+      
+      <div className="service-hero">
+        <h1>{serviceInfo.displayName} in {cityDisplay}, {stateDisplay}</h1>
+        <p className="service-hero-description">
+          Costs, Services & Free Quote
+        </p>
       </div>
 
       <div className="section">
-        <h2>How much does it cost in {cityDisplay}?</h2>
-        <p>In {cityDisplay}, {serviceInfo.displayName.toLowerCase()} services typically range from <strong>{content.costRange}</strong> per month.</p>
-        <p>Local factors that may affect pricing in {cityDisplay} include:</p>
-        <ul>
-          {content.costFactors.map((factor, index) => (
-            <li key={index}>{factor}</li>
-          ))}
-        </ul>
-        <p>Market conditions and local business regulations in {cityDisplay} can also influence costs.</p>
+        <div className="card">
+          <h2>What this service does</h2>
+          <p>{content.description}</p>
+        </div>
       </div>
 
       <div className="section">
-        <h2>When do you need this service?</h2>
-        <p>Consider {serviceInfo.displayName.toLowerCase()} services in {cityDisplay} if:</p>
-        <ul>
-          {content.whoNeeds.map((item, index) => (
-            <li key={index}>{item}</li>
-          ))}
-        </ul>
+        <div className="card">
+          <h2>How much does it cost in {cityDisplay}?</h2>
+          <p>In {cityDisplay}, {serviceInfo.displayName.toLowerCase()} services typically range from <strong className="cost-highlight">{content.costRange}</strong> per month.</p>
+          <p>Local factors that may affect pricing in {cityDisplay} include:</p>
+          <ul>
+            {content.costFactors.map((factor, index) => (
+              <li key={index}>{factor}</li>
+            ))}
+          </ul>
+          <p>Market conditions and local business regulations in {cityDisplay} can also influence costs.</p>
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="card">
+          <h2>When do you need this service?</h2>
+          <p>Consider {serviceInfo.displayName.toLowerCase()} services in {cityDisplay} if:</p>
+          <ul>
+            {content.whoNeeds.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <div className="section">
@@ -90,17 +100,20 @@ export default function CityPage({ params }: PageProps) {
       </div>
 
       <div className="section">
-        <h2>Get a Quote</h2>
-        <LeadForm service={service} state={stateDisplay} city={cityDisplay} />
+        <div className="card">
+          <LeadForm service={service} state={stateDisplay} city={cityDisplay} compact={true} />
+        </div>
       </div>
 
       <div className="section">
-        <Link href={`/${service}`} style={{ marginRight: '1rem' }}>
-          ← {serviceInfo.displayName} Services
-        </Link>
-        <Link href={`/${service}/${state}`}>
-          ← {serviceInfo.displayName} in {stateDisplay}
-        </Link>
+        <div className="card card-cta">
+          <Link href={`/${service}`} className="btn btn-secondary" style={{ marginRight: '1rem' }}>
+            ← {serviceInfo.displayName} Services
+          </Link>
+          <Link href={`/${service}/${state}`} className="btn btn-secondary">
+            ← {serviceInfo.displayName} in {stateDisplay}
+          </Link>
+        </div>
       </div>
     </div>
   );
